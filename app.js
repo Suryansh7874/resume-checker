@@ -28,6 +28,68 @@
   const extraSkillsSection = document.getElementById("extraSkillsSection");
   const extraCountPill = document.getElementById("extraCountPill");
   const extraSkillsList = document.getElementById("extraSkillsList");
+  const clearResumeBtn = document.getElementById("clearResumeBtn");
+  const clearJdBtn = document.getElementById("clearJdBtn");
+  const copyReportBtn = document.getElementById("copyReportBtn");
+  const downloadReportBtn = document.getElementById("downloadReportBtn");
+  const resumeChars = document.getElementById("resumeChars");
+  const jdChars = document.getElementById("jdChars");
+  const scoreRing = document.getElementById("scoreRing");
+  const scoreSummary = document.getElementById("scoreSummary");
+  const insightTitle = document.getElementById("insightTitle");
+  const insightText = document.getElementById("insightText");
+  let lastResult = null;
+  const DRAFT_KEY = "matchly-draft-v1";
+
+  function saveDraft() {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ resume: resumeInput.value, jd: jdInput.value })); } catch (_) {}
+  }
+  function restoreDraft() {
+    try {
+      const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+      if (draft) { resumeInput.value = draft.resume || ""; jdInput.value = draft.jd || ""; }
+    } catch (_) {}
+  }
+  function updateCharacterCounts() {
+    if (resumeChars) resumeChars.textContent = `${resumeInput.value.length.toLocaleString()} chars`;
+    if (jdChars) jdChars.textContent = `${jdInput.value.length.toLocaleString()} chars`;
+  }
+  function buildReportText() {
+    if (!lastResult || !lastResult.ok) return "";
+    const r = lastResult;
+    return [
+      "MATCHLY — RESUME/JOB MATCH REPORT",
+      `Match score: ${r.matchPercentage}%`,
+      `${r.matchedCount} of ${r.requiredCount} weighted required skills matched`,
+      "",
+      "MATCHED SKILLS:",
+      ...(r.matchedSkills || []).map(s => `- ${s.canonical} (weight ${s.weight})`),
+      "",
+      "MISSING SKILLS — PRIORITIZED:",
+      ...(r.missingSkills || []).map((s, i) => `${i + 1}. ${s.canonical} — ${s.priority} priority (weight ${s.weight})${s.whyItMatters ? ` | ${s.whyItMatters}` : ""}`),
+      "",
+      "SUGGESTIONS:",
+      ...(r.suggestions || []).map(s => `- ${s}`),
+      "",
+      "Note: This is a skill-based comparison, not a guarantee of hiring outcomes."
+    ].join("\n");
+  }
+  function setInsight(result) {
+    if (!result || !result.ok) return;
+    if (result.matchPercentage >= 80) {
+      if (insightTitle) insightTitle.textContent = "You're closer than you think.";
+      if (insightText) insightText.textContent = "Strong alignment detected. Focus on tailoring project bullets to mirror the role's language and demonstrate impact.";
+    } else if (result.matchPercentage >= 50) {
+      if (insightTitle) insightTitle.textContent = "A solid base. A few gaps to close.";
+      if (insightText) insightText.textContent = "You already have relevant skills. Prioritize the highest-weight missing requirements, then make your matching experience easier to spot";
+    } else {
+      if (insightTitle) insightTitle.textContent = "Start with the high-impact gaps.";
+      if (insightText) insightText.textContent = "Build or demonstrate the most important missing skills through a small project before spending time on lower-priority requirements";
+    }
+    if (scoreRing) scoreRing.style.background = `conic-gradient(var(--primary) ${result.matchPercentage * 3.6}deg, #33402b 0deg)`;
+    if (scoreSummary) scoreSummary.textContent = result.matchPercentage >= 80 ? "Strong alignment across the required skills." : result.matchPercentage >= 50 ? "Good foundation, with a few gaps to target." : "Use the priority list to build your next steps.";
+  }
+
 
   function countWords(text) {
     const trimmed = text.trim();
@@ -188,6 +250,7 @@
 
   function renderResults(result) {
     if (!result.ok) {
+      lastResult = null;
       resultsSection.classList.add("hidden");
       showFeedback(result.message, "error");
       return;
@@ -200,6 +263,8 @@
     }
 
     resultsSection.classList.remove("hidden");
+    lastResult = result;
+    setInsight(result);
     matchScoreValue.textContent = `${result.matchPercentage}%`;
     scoreCounts.textContent = `${result.matchedCount} of ${result.requiredCount} required skills matched`;
 
@@ -242,6 +307,7 @@
         jdInput.value
       );
       renderResults(result);
+      if (result.ok) resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
     } finally {
       analyseBtn.disabled = false;
       analyseBtn.textContent = "Analyse Match";
@@ -251,7 +317,10 @@
   function handleReset() {
     resumeInput.value = "";
     jdInput.value = "";
+    lastResult = null;
+    saveDraft();
     updateWordCounts();
+    updateCharacterCounts();
     clearFeedback();
     resultsSection.classList.add("hidden");
     matchedSkillsList.innerHTML = "";
@@ -280,15 +349,36 @@
     ].join("\n");
 
     updateWordCounts();
+    updateCharacterCounts();
+    saveDraft();
     clearFeedback();
     resultsSection.classList.add("hidden");
   }
 
-  resumeInput.addEventListener("input", updateWordCounts);
-  jdInput.addEventListener("input", updateWordCounts);
+  resumeInput.addEventListener("input", () => { updateWordCounts(); updateCharacterCounts(); saveDraft(); });
+  jdInput.addEventListener("input", () => { updateWordCounts(); updateCharacterCounts(); saveDraft(); });
   analyseBtn.addEventListener("click", handleAnalyse);
   resetBtn.addEventListener("click", handleReset);
   loadSampleBtn.addEventListener("click", handleLoadSample);
 
+  if (clearResumeBtn) clearResumeBtn.addEventListener("click", () => { resumeInput.value = ""; lastResult = null; resultsSection.classList.add("hidden"); updateWordCounts(); updateCharacterCounts(); saveDraft(); clearFeedback(); resumeInput.focus(); });
+  if (clearJdBtn) clearJdBtn.addEventListener("click", () => { jdInput.value = ""; lastResult = null; resultsSection.classList.add("hidden"); updateWordCounts(); updateCharacterCounts(); saveDraft(); clearFeedback(); jdInput.focus(); });
+  if (copyReportBtn) copyReportBtn.addEventListener("click", async () => {
+    const report = buildReportText();
+    if (!report) { showFeedback("Analyse a resume and job description before copying the report.", "notice"); return; }
+    try { await navigator.clipboard.writeText(report); showFeedback("Report copied to clipboard.", "notice"); }
+    catch (_) { showFeedback("Clipboard access was blocked. Use Export .txt instead.", "notice"); }
+  });
+  if (downloadReportBtn) downloadReportBtn.addEventListener("click", () => {
+    const report = buildReportText();
+    if (!report) { showFeedback("Analyse a resume and job description before exporting.", "notice"); return; }
+    const blob = new Blob([report], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url; link.download = "matchly-analysis-report.txt"; link.click();
+    URL.revokeObjectURL(url);
+  });
+  restoreDraft();
   updateWordCounts();
+  updateCharacterCounts();
 })();

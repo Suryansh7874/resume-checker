@@ -3,129 +3,105 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Resume–Job Match Checker</title>
+  <meta name="theme-color" content="#10140f" />
+  <title>Matchly — Resume Intelligence</title>
   <link rel="stylesheet" href="styles.css" />
   <script defer src="skills.js"></script>
   <script defer src="matcher.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <div class="page-shell">
-    <header class="app-header">
-      <h1>Resume–Job Match Checker</h1>
-      <p class="subtitle">
-        Explainable, weighted skill analysis between your resume and any job description.
-      </p>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Matchly home"><span class="brand-mark">M</span><span>matchly<span class="brand-dot">.</span></span></a>
+      <nav class="topnav"><a class="active" href="#workspace">Workspace</a><a href="#how">How it works</a></nav>
+      <div class="top-right"><span class="local-badge"><span class="live-dot"></span> LOCAL ANALYSIS</span><div class="avatar">M</div></div>
     </header>
 
     <main>
-      <section class="inputs-grid" aria-label="Text inputs">
-        <div class="input-card">
-          <div class="input-header">
-            <label for="resumeInput">Resume Text</label>
-            <span class="input-meta" id="resumeMeta">0 words</span>
-          </div>
-          <textarea
-            id="resumeInput"
-            rows="11"
-            placeholder="Paste your resume text here (skills, projects, experience)..."
-          ></textarea>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> CAREER INTELLIGENCE, DECODED</div>
+          <h1>Make your next move<br/><span>with clarity.</span></h1>
+          <p>Know where you stand. Find the skills that matter. Close the gap between your resume and the role.</p>
         </div>
-
-        <div class="input-card">
-          <div class="input-header">
-            <label for="jdInput">Job Description</label>
-            <span class="input-meta" id="jdMeta">0 words</span>
-          </div>
-          <textarea
-            id="jdInput"
-            rows="11"
-            placeholder="Paste the target job description here..."
-          ></textarea>
+        <div class="hero-side">
+          <div class="orbit"><span class="orbit-inner">✳</span><span class="orbit-label">YOUR<br/>NEXT ROLE</span></div>
+          <div class="hero-stat"><strong>01</strong><span>Resume + role<br/>in. Clarity out.</span></div>
         </div>
       </section>
 
-      <section class="actions-bar" aria-label="Actions">
-        <button type="button" id="analyseBtn" class="btn btn-primary">
-          Analyse Match
-        </button>
-        <button type="button" id="resetBtn" class="btn btn-secondary">
-          Reset
-        </button>
-        <button type="button" id="loadSampleBtn" class="btn btn-ghost">
-          Load Example
-        </button>
+      <section class="workspace" id="workspace">
+        <div class="section-heading">
+          <div><span class="section-kicker">01 / INPUT</span><h2>Bring your ambition.</h2></div>
+          <div class="heading-note">Two inputs. One honest analysis.</div>
+        </div>
+        <section class="inputs-grid" aria-label="Text inputs">
+          <article class="input-card resume-card">
+            <div class="card-topline"><span class="input-icon resume-icon">▤</span><span class="input-tag">YOUR PROFILE</span><span class="input-meta" id="resumeMeta">0 words</span></div>
+            <div class="input-header"><label for="resumeInput">Resume</label><button class="mini-action" id="clearResumeBtn" type="button">Clear</button></div>
+            <textarea id="resumeInput" rows="12" placeholder="Paste your resume — skills, projects, experience, education…"></textarea>
+            <div class="textarea-footer"><span>Include projects and experience for a richer skill signal.</span><span class="text-count" id="resumeChars">0 chars</span></div>
+          </article>
+          <article class="input-card jd-card">
+            <div class="card-topline"><span class="input-icon jd-icon">⌕</span><span class="input-tag">THE OPPORTUNITY</span><span class="input-meta" id="jdMeta">0 words</span></div>
+            <div class="input-header"><label for="jdInput">Job description</label><button class="mini-action" id="clearJdBtn" type="button">Clear</button></div>
+            <textarea id="jdInput" rows="12" placeholder="Paste the job description — requirements, responsibilities, qualifications…"></textarea>
+            <div class="textarea-footer"><span>Requirements and preferred skills help rank priorities.</span><span class="text-count" id="jdChars">0 chars</span></div>
+          </article>
+        </section>
+        <div class="action-row">
+          <div class="action-left"><button type="button" id="analyseBtn" class="btn btn-primary"><span>Analyse compatibility</span><span class="btn-arrow">↗</span></button><button type="button" id="loadSampleBtn" class="btn btn-secondary"><span class="spark">✳</span> Load demo</button><button type="button" id="resetBtn" class="btn btn-quiet">Reset workspace</button></div>
+          <div class="privacy-note"><span class="privacy-lock">⌑</span> Your text stays in this browser</div>
+        </div>
+        <div id="feedbackBanner" class="feedback-banner hidden" role="alert" aria-live="polite"></div>
+
+        <section id="resultsSection" class="results-section hidden" aria-label="Analysis results">
+          <div class="results-head"><div><span class="section-kicker">02 / INTELLIGENCE REPORT</span><h2>Your match, in focus.</h2></div><div class="results-actions"><button id="copyReportBtn" class="btn btn-secondary" type="button">Copy report ↗</button><button id="downloadReportBtn" class="btn btn-secondary" type="button">Export .txt ↓</button></div></div>
+          <div class="results-grid">
+            <article class="score-card">
+              <div class="score-label">SKILL COMPATIBILITY</div>
+              <div class="score-ring-wrap"><div class="score-ring" id="scoreRing"><div class="score-ring-inner"><span id="matchScoreValue">0%</span><small>MATCH</small></div></div></div>
+              <div class="score-counts" id="scoreCounts"></div>
+              <div class="score-summary"><span class="summary-mark">✳</span><span id="scoreSummary">Your analysis will appear here.</span></div>
+              <div class="progress-track" role="progressbar" id="matchProgressBar" aria-label="Match percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="matchProgressFill"></div></div>
+              <div class="calculation-box" id="calculationBreakdown"></div>
+            </article>
+            <article class="insight-card">
+              <div class="insight-top"><span class="insight-symbol">✦</span><span>YOUR NEXT BEST MOVE</span></div>
+              <h3 id="insightTitle">Turn gaps into a game plan.</h3>
+              <p id="insightText">We'll prioritize missing skills by their importance in this job description—not just list them.</p>
+              <div class="insight-foot"><span class="insight-line"></span><span>Actionable, not overwhelming.</span></div>
+            </article>
+          </div>
+          <div class="skills-grid">
+            <article class="panel-card matched-panel">
+              <div class="panel-header"><div><span class="panel-eyebrow">YOUR STRENGTHS</span><h2>Matched skills</h2></div><span class="count-pill" id="matchedCountPill">0</span></div>
+              <ul id="matchedSkillsList" class="skill-list"></ul>
+            </article>
+            <article class="panel-card missing-panel">
+              <div class="panel-header"><div><span class="panel-eyebrow">OPPORTUNITY TO GROW</span><h2>Skill gaps <small>ranked by priority</small></h2></div><span class="count-pill" id="missingCountPill">0</span></div>
+              <ul id="missingSkillsList" class="skill-list"></ul>
+            </article>
+          </div>
+          <article class="panel-card suggestions-panel">
+            <div class="panel-header"><div><span class="panel-eyebrow">NEXT STEPS</span><h2>Make your resume stronger</h2></div><span class="suggestion-stamp">✳ PRACTICAL GUIDANCE</span></div>
+            <ul id="suggestionsList" class="suggestions-list"></ul>
+          </article>
+          <article class="panel-card extra-panel hidden" id="extraSkillsSection">
+            <div class="panel-header"><div><span class="panel-eyebrow">BONUS SIGNAL</span><h2>Skills beyond this role</h2></div><span class="count-pill" id="extraCountPill">0</span></div>
+            <p class="panel-note">These skills were found in your resume but aren't requested in this job description.</p><div id="extraSkillsList" class="extra-chips"></div>
+          </article>
+        </section>
       </section>
 
-      <div id="feedbackBanner" class="feedback-banner hidden" role="alert" aria-live="polite"></div>
-
-      <section id="resultsSection" class="results-section hidden" aria-label="Analysis results">
-        <div class="score-card">
-          <div class="score-top">
-            <div>
-              <span class="eyebrow">Overall Skill Match</span>
-              <div class="score-value" id="matchScoreValue">0%</div>
-            </div>
-            <div class="score-counts" id="scoreCounts"></div>
-          </div>
-
-          <div
-            class="progress-track"
-            role="progressbar"
-            id="matchProgressBar"
-            aria-label="Match percentage"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-valuenow="0"
-          >
-            <div class="progress-fill" id="matchProgressFill"></div>
-          </div>
-
-          <div class="calculation-box" id="calculationBreakdown"></div>
-        </div>
-
-        <div class="skills-grid">
-          <article class="panel-card">
-            <div class="panel-header">
-              <h2>Matched Skills</h2>
-              <span class="count-pill" id="matchedCountPill">0</span>
-            </div>
-            <ul id="matchedSkillsList" class="skill-list"></ul>
-          </article>
-
-          <article class="panel-card">
-            <div class="panel-header">
-              <h2>Missing Skills (Ranked by Importance)</h2>
-              <span class="count-pill" id="missingCountPill">0</span>
-            </div>
-            <ul id="missingSkillsList" class="skill-list"></ul>
-          </article>
-        </div>
-
-        <article class="panel-card">
-          <div class="panel-header">
-            <h2>Actionable Resume Suggestions</h2>
-          </div>
-          <ul id="suggestionsList" class="suggestions-list"></ul>
-        </article>
-
-        <article class="panel-card hidden" id="extraSkillsSection">
-          <div class="panel-header">
-            <h2>Additional Resume Skills (Not Listed in JD)</h2>
-            <span class="count-pill" id="extraCountPill">0</span>
-          </div>
-          <p class="panel-note">
-            These skills were detected in your resume but were not required by this job description, so they do not affect the match percentage.
-          </p>
-          <div id="extraSkillsList" class="extra-chips"></div>
-        </article>
+      <section class="how-section" id="how">
+        <div class="section-heading"><div><span class="section-kicker">03 / OUR APPROACH</span><h2>Less guessing. More direction.</h2></div></div>
+        <div class="how-grid"><div class="how-card"><span class="how-number">01</span><h3>Recognize</h3><p>We identify skills from both texts and normalize aliases, versions and letter case.</p></div><div class="how-card"><span class="how-number">02</span><h3>Compare</h3><p>Weighted matching makes core requirements count more than nice-to-have skills.</p></div><div class="how-card"><span class="how-number">03</span><h3>Prioritize</h3><p>Skill gaps are ranked so you know where your next hour of learning can matter most.</p></div></div>
       </section>
     </main>
-
-    <footer class="app-footer">
-      <span>Priority scale: High (weight 4–5) · Medium (weight 3) · Low (weight 1–2)</span>
-      <a href="tests.html">Open Built-in Test Suite</a>
-    </footer>
+    <footer class="app-footer"><span>Matchly <span class="brand-dot">.</span> A clearer way to move forward.</span><span>Priority: High (4–5) · Medium (3) · Low (1–2)</span><a href="tests.html">Built-in test suite ↗</a></footer>
   </div>
 </body>
 </html>
