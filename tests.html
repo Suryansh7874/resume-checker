@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Suite — Resume–Job Match Checker</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="skills.js"></script>
+  <script defer src="matcher.js"></script>
+  <script defer src="tests.js"></script>
+  <script defer>
+    window.addEventListener("DOMContentLoaded", () => {
+      const results = window.TEST_RESULTS || [];
+      const summary = document.getElementById("testSummary");
+      const list = document.getElementById("testList");
+      const passedCount = results.filter((r) => r.passed).length;
+
+      summary.textContent = `${passedCount} of ${results.length} automated tests passed.`;
+      summary.className = passedCount === results.length
+        ? "feedback-banner feedback-notice"
+        : "feedback-banner feedback-error";
+      if (passedCount === results.length) {
+        summary.style.background = "#dcfce7";
+        summary.style.color = "#15803d";
+        summary.style.borderColor = "#bbf7d0";
+      }
+
+      for (const item of results) {
+        const li = document.createElement("li");
+        li.className = "skill-item";
+        const top = document.createElement("div");
+        top.className = "skill-item-top";
+
+        const title = document.createElement("span");
+        title.className = "skill-name";
+        title.textContent = item.name;
+
+        const badge = document.createElement("span");
+        badge.className = item.passed ? "badge badge-matched" : "badge badge-high";
+        badge.textContent = item.passed ? "PASS" : "FAIL";
+
+        top.appendChild(title);
+        top.appendChild(badge);
+        li.appendChild(top);
+
+        if (item.error) {
+          const p = document.createElement("p");
+          p.className = "skill-detail";
+          p.textContent = item.error;
+          li.appendChild(p);
+        }
+        list.appendChild(li);
+      }
+    });
+  </script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="app-header">
+      <h1>Built-in Automated Test Suite</h1>
+      <p class="subtitle">Verifying alias normalisation, boundary safety, weighted scoring, and edge cases.</p>
+    </header>
+
+    <main>
+      <div id="testSummary" class="feedback-banner">Running tests...</div>
+      <section class="panel-card">
+        <div class="panel-header">
+          <h2>Test Cases</h2>
+          <a href="index.html">Back to Match Checker</a>
+        </div>
+        <ul id="testList" class="skill-list"></ul>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

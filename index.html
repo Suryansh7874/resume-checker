@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume–Job Match Checker</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="skills.js"></script>
+  <script defer src="matcher.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="app-header">
+      <h1>Resume–Job Match Checker</h1>
+      <p class="subtitle">
+        Explainable, weighted skill analysis between your resume and any job description.
+      </p>
+    </header>
+
+    <main>
+      <section class="inputs-grid" aria-label="Text inputs">
+        <div class="input-card">
+          <div class="input-header">
+            <label for="resumeInput">Resume Text</label>
+            <span class="input-meta" id="resumeMeta">0 words</span>
+          </div>
+          <textarea
+            id="resumeInput"
+            rows="11"
+            placeholder="Paste your resume text here (skills, projects, experience)..."
+          ></textarea>
+        </div>
+
+        <div class="input-card">
+          <div class="input-header">
+            <label for="jdInput">Job Description</label>
+            <span class="input-meta" id="jdMeta">0 words</span>
+          </div>
+          <textarea
+            id="jdInput"
+            rows="11"
+            placeholder="Paste the target job description here..."
+          ></textarea>
+        </div>
+      </section>
+
+      <section class="actions-bar" aria-label="Actions">
+        <button type="button" id="analyseBtn" class="btn btn-primary">
+          Analyse Match
+        </button>
+        <button type="button" id="resetBtn" class="btn btn-secondary">
+          Reset
+        </button>
+        <button type="button" id="loadSampleBtn" class="btn btn-ghost">
+          Load Example
+        </button>
+      </section>
+
+      <div id="feedbackBanner" class="feedback-banner hidden" role="alert" aria-live="polite"></div>
+
+      <section id="resultsSection" class="results-section hidden" aria-label="Analysis results">
+        <div class="score-card">
+          <div class="score-top">
+            <div>
+              <span class="eyebrow">Overall Skill Match</span>
+              <div class="score-value" id="matchScoreValue">0%</div>
+            </div>
+            <div class="score-counts" id="scoreCounts"></div>
+          </div>
+
+          <div
+            class="progress-track"
+            role="progressbar"
+            id="matchProgressBar"
+            aria-label="Match percentage"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div class="progress-fill" id="matchProgressFill"></div>
+          </div>
+
+          <div class="calculation-box" id="calculationBreakdown"></div>
+        </div>
+
+        <div class="skills-grid">
+          <article class="panel-card">
+            <div class="panel-header">
+              <h2>Matched Skills</h2>
+              <span class="count-pill" id="matchedCountPill">0</span>
+            </div>
+            <ul id="matchedSkillsList" class="skill-list"></ul>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-header">
+              <h2>Missing Skills (Ranked by Importance)</h2>
+              <span class="count-pill" id="missingCountPill">0</span>
+            </div>
+            <ul id="missingSkillsList" class="skill-list"></ul>
+          </article>
+        </div>
+
+        <article class="panel-card">
+          <div class="panel-header">
+            <h2>Actionable Resume Suggestions</h2>
+          </div>
+          <ul id="suggestionsList" class="suggestions-list"></ul>
+        </article>
+
+        <article class="panel-card hidden" id="extraSkillsSection">
+          <div class="panel-header">
+            <h2>Additional Resume Skills (Not Listed in JD)</h2>
+            <span class="count-pill" id="extraCountPill">0</span>
+          </div>
+          <p class="panel-note">
+            These skills were detected in your resume but were not required by this job description, so they do not affect the match percentage.
+          </p>
+          <div id="extraSkillsList" class="extra-chips"></div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Priority scale: High (weight 4–5) · Medium (weight 3) · Low (weight 1–2)</span>
+      <a href="tests.html">Open Built-in Test Suite</a>
+    </footer>
+  </div>
+</body>
+</html>
